@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Оплата за заказ на OZON</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #005bff 0%, #0040b8 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 6px;
+            margin-top: 20px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4ade80;
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .quiz-content {
+            padding: 30px;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            color: #005bff;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #1f2937;
+        }
+
+        .answer-btn {
+            width: 100%;
+            padding: 18px;
+            margin-bottom: 12px;
+            background: #f3f4f6;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            color: #374151;
+        }
+
+        .answer-btn:hover {
+            background: #e5e7eb;
+            border-color: #d1d5db;
+            transform: translateX(5px);
+        }
+
+        .answer-btn.correct {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+
+        .answer-btn.incorrect {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+
+        .answer-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .explanation {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #1e40af;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: slideDown 0.5s;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 300px; }
+        }
+
+        .next-btn {
+            display: none;
+            margin-top: 20px;
+            padding: 15px 40px;
+            background: #005bff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .next-btn:hover {
+            background: #0040b8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,91,255,0.3);
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            margin: 30px auto;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .results-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .results-text {
+            font-size: 16px;
+            color: #6b7280;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .restart-btn {
+            padding: 15px 40px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .restart-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 20px; }
+            .question-text { font-size: 18px; }
+            .answer-btn { font-size: 14px; padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Тест: "Оплата за заказ" на OZON</h1>
+            <p>Проверьте свои знания о новом инструменте продвижения</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="quiz-content" id="quizContent">
+            <!-- Вопросы генерируются JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "С какого числа в регламент добавлена возможность продвигать все товары со ставкой 5%?",
+                answers: [
+                    "С 1 февраля 2026 года",
+                    "С 10 февраля 2026 года",
+                    "С 16 февраля 2026 года",
+                    "С 1 марта 2026 года"
+                ],
+                correct: 2,
+                explanation: "Согласно регламенту, изменения вступают в силу с 16 февраля 2026 года (пп. 3.2–3.4 раздела «Оплата за заказ»)."
+            },
+            {
+                question: "Какова была стандартная ставка «Оплаты за заказ» для большинства категорий при продвижении отдельных товаров ДО 16 февраля 2026?",
+                answers: [
+                    "10%",
+                    "15%",
+                    "23%",
+                    "30%"
+                ],
+                correct: 2,
+                explanation: "До введения новой возможности стандартная ставка составляла ~23%. Новая ставка 5% при продвижении всех товаров — это экономия в несколько раз!"
+            },
+            {
+                question: "По какой модели рассчитывается вознаграждение в «Оплате за заказ»?",
+                answers: [
+                    "CPM (cost per mille — за 1000 показов)",
+                    "CPC (cost per click — за клики)",
+                    "CPO (cost per order — за заказы)",
+                    "CPA (cost per action — за действия)"
+                ],
+                correct: 2,
+                explanation: "CPO (cost per order) означает, что вы платите процент от стоимости только тех товаров, которые клиент реально заказал и оплатил."
+            },
+            {
+                question: "В течение какого срока клиент должен оплатить товар после добавления в корзину или избранное, чтобы он считался привлечённым?",
+                answers: [
+                    "7 дней",
+                    "14 дней",
+                    "30 дней",
+                    "60 дней"
+                ],
+                correct: 2,
+                explanation: "Согласно п. 2.2.3 регламента, у клиента есть 30 дней с даты добавления в корзину или избранное для оплаты товара."
+            },
+            {
+                question: "Если товар добавлен и в «Выбранные товары» И в «Все товары», какая ставка применится?",
+                answers: [
+                    "Товар не будет продвигаться",
+                    "Более высокая из «Выбранных товаров»",
+                    "Средняя между двумя",
+                    "Обе ставки одновременно"
+                ],
+                correct: 1,
+                explanation: "Приоритетной для участия в аукционе считается более высокая ставка из вкладки «Выбранные товары». Вознаграждение рассчитывается по максимальной ставке (п. 3.2)."
+            },
+            {
+                question: "Что происходит со ставкой в «Оплате за заказ», если товар одновременно продвигается в «Оплате за клик»?",
+                answers: [
+                    "Инструменты не работают вместе",
+                    "Ставка CPO снижается, давая преимущество CPC",
+                    "Ставки удваиваются",
+                    "Один инструмент автоматически отключается"
+                ],
+                correct: 1,
+                explanation: "При добавлении товара в оба инструмента ставка в «Оплате за заказ» снижается до значений в ЛК, давая дополнительное преимущество кампании «Оплата за клик» (п. 3.4)."
+            },
+            {
+                question: "Что происходит со ставкой CPO, если кампания «Оплата за клик» для этого товара останавливается (статус «Неактивна», «Архивирована» или «Завершена»)?",
+                answers: [
+                    "Ставка CPO остаётся сниженной",
+                    "Ставка CPO увеличивается до уровня фиксированной ставки",
+                    "Товар удаляется из «Оплаты за заказ»",
+                    "Ничего не происходит"
+                ],
+                correct: 1,
+                explanation: "Если продвижение в «Оплате за клик» останавливается, ставка в «Оплате за заказ» увеличивается обратно до уровня фиксированной ставки по модели CPO (п. 3.4)."
+            },
+            {
+                question: "Можно ли при использовании продвижения ВСЕХ товаров со ставкой 5% дополнительно выделить отдельные товары по более высокой ставке?",
+                answers: [
+                    "Нет, нужно выбрать что-то одно",
+                    "Да, можно комбинировать оба способа",
+                    "Только после отключения общего продвижения",
+                    "Только для товаров из другой категории"
+                ],
+                correct: 1,
+                explanation: "Даже при продвижении всех товаров вы можете продвигать отдельные позиции в «Оплате за заказ» по ставке выше 5%, чтобы эти товары чаще выигрывали в аукционе. Если у товара две ставки за заказ, спишется более высокая."
+            },
+            {
+                question: "Где показываются товары при использовании инструмента «Оплата за заказ»?",
+                answers: [
+                    "Только в поисковой выдаче",
+                    "Только в рекомендательных блоках",
+                    "В поиске, каталоге и рекомендательных блоках",
+                    "Только на главной странице"
+                ],
+                correct: 2,
+                explanation: "Ozon оказывает услуги по продвижению товаров в поисковой выдаче, каталоге товаров и рекомендательных блоках (п. 3.5)."
+            },
+            {
+                question: "Что такое «фиксированные ставки» в новом инструменте продвижения всех товаров?",
+                answers: [
+                    "Ставки, которые никогда не меняются",
+                    "Ставки, указанные в ЛК, которые могут изменяться Ozon в одностороннем порядке",
+                    "Ставки, которые продавец не может изменить",
+                    "Ставки только для премиум-продавцов"
+                ],
+                correct: 1,
+                explanation: "Фиксированные ставки указаны в ЛК продавца и могут быть изменены Ozon в одностороннем порядке. Если в течение срока, когда услуга активна, ставки повышаются, вознаграждение рассчитывается в соответствии с повышенными ставками (п. 3.3)."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function initQuiz() {
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const quizContent = document.getElementById('quizContent');
+            const data = quizData[currentQuestion];
+            
+            quizContent.innerHTML = `
+                <div class="question-container active">
+                    <div class="question-number">Вопрос ${currentQuestion + 1} из ${quizData.length}</div>
+                    <div class="question-text">${data.question}</div>
+                    <div class="answers">
+                        ${data.answers.map((answer, index) => `
+                            <button class="answer-btn" onclick="checkAnswer(${index})">${answer}</button>
+                        `).join('')}
+                    </div>
+                    <div class="explanation" id="explanation">
+                        💡 <strong>Пояснение:</strong> ${data.explanation}
+                    </div>
+                    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+                        ${currentQuestion < quizData.length - 1 ? 'Следующий вопрос →' : 'Показать результаты 🎉'}
+                    </button>
+                </div>
+            `;
+            
+            updateProgress();
+            answered = false;
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (answered) return;
+            
+            answered = true;
+            const data = quizData[currentQuestion];
+            const buttons = document.querySelectorAll('.answer-btn');
+            
+            buttons.forEach((btn, index) => {
+                btn.classList.add('disabled');
+                if (index === data.correct) {
+                    btn.classList.add('correct');
+                }
+                if (index === selectedIndex && selectedIndex !== data.correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+            
+            if (selectedIndex === data.correct) {
+                score++;
+            }
+            
+            document.getElementById('explanation').classList.add('show');
+            document.getElementById('nextBtn').classList.add('show');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < quizData.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion) / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResults() {
+            const quizContent = document.getElementById('quizContent');
+            const percentage = Math.round((score / quizData.length) * 100);
+            
+            let emoji, title, message;
+            
+            if (score === 10) {
+                emoji = '🏆';
+                title = 'ВЫ ЭКСПЕРТ OZON!';
+                message = 'Вы досконально знаете инструмент "Оплата за заказ" и готовы использовать его на 100%! Можете консультировать других селлеров!';
+            } else if (score >= 7) {
+                emoji = '💪';
+                title = 'ПОЧТИ ПРОФИ!';
+                message = 'Отличный результат! Вы хорошо разбираетесь в инструменте. Небольшая практика — и вы станете экспертом!';
+            } else if (score >= 4) {
+                emoji = '📚';
+                title = 'ХОРОШАЯ БАЗА';
+                message = 'У вас есть базовое понимание инструмента. Перечитайте регламент и новость для закрепления деталей.';
+            } else {
+                emoji = '🚀';
+                title = 'ВРЕМЯ ИЗУЧИТЬ!';
+                message = 'Не расстраивайтесь! Внимательно изучите материал о новом инструменте и пройдите тест снова. У вас всё получится!';
+            }
+            
+            quizContent.innerHTML = `
+                <div class="results show">
+                    <div class="emoji">${emoji}</div>
+                    <div class="score-circle">${score}/10</div>
+                    <div class="results-title">${title}</div>
+                    <div class="results-text">
+                        Вы правильно ответили на ${score} из ${quizData.length} вопросов (${percentage}%).<br><br>
+                        ${message}
+                    </div>
+                    <button class="restart-btn" onclick="restartQuiz()">🔄 Пройти тест заново</button>
+                </div>
+            `;
+            
+            document.getElementById('progressBar').style.width = '100%';
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            renderQuestion();
+        }
+
+        // Запуск квиза
+        initQuiz();
+    </script>
+</body>
+</html>
